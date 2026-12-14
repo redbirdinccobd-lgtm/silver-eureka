@@ -1,0 +1,8 @@
+{
+  "name": "Redbird International",
+  "description": "A world-class global garments export and manufacturing platform specializing in export-grade surplus stocklots, private-label OEM/ODM production, HR, finance, and worldwide export logistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

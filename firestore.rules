@@ -1,0 +1,281 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isAuthenticated() &&
+             request.auth.token.email is string &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryOwner() {
+      return hasVerifiedEmail() && request.auth.token.email.lower() == "sumon.hanwha@gmail.com";
+    }
+
+    function hasUserDocRole(allowedRoles) {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function hasActiveInviteRole(allowedRoles) {
+      return hasVerifiedEmail() &&
+             exists(/databases/$(database)/documents/admin_invites/$(request.auth.token.email.lower())) &&
+             get(/databases/$(database)/documents/admin_invites/$(request.auth.token.email.lower())).data.active == true &&
+             get(/databases/$(database)/documents/admin_invites/$(request.auth.token.email.lower())).data.role in allowedRoles;
+    }
+
+    function isSuperAdmin() {
+      return isPrimaryOwner() ||
+             hasUserDocRole(['admin']) ||
+             hasActiveInviteRole(['admin']);
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() ||
+             hasUserDocRole(['admin', 'finance_manager', 'hr_manager', 'doc_controller']) ||
+             hasActiveInviteRole(['admin', 'finance_manager', 'hr_manager', 'doc_controller']);
+    }
+
+    function isAuthorizedStaff() {
+      return isAdmin() ||
+             hasUserDocRole(['viewer']) ||
+             hasActiveInviteRole(['viewer']);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInviteEmailId(emailId) {
+      return emailId is string &&
+             emailId.size() >= 5 &&
+             emailId.size() <= 150 &&
+             emailId.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+
+    function isValidInvoice(data) {
+      return hasRequiredFields(['id', 'date', 'clientName', 'clientAddress', 'items', 'subtotal', 'tax', 'grandTotal']) &&
+             data.id is string && data.id.size() > 0 && data.id.size() < 50 &&
+             data.date is string &&
+             data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100 &&
+             data.clientAddress is string && data.clientAddress.size() > 0 && data.clientAddress.size() <= 500 &&
+             data.items is list && data.items.size() > 0 && data.items.size() <= 100 &&
+             data.subtotal is number && data.subtotal >= 0 &&
+             data.tax is number && data.tax >= 0 &&
+             data.grandTotal is number && data.grandTotal >= 0;
+    }
+
+    function isValidReview(data) {
+      return hasRequiredFields(['id', 'productId', 'userName', 'rating', 'comment', 'date']) &&
+             data.id is string && data.id.size() > 0 && data.id.size() <= 50 &&
+             data.productId is number &&
+             data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000 &&
+             data.date is string;
+    }
+
+    function isValidInquiry(data) {
+      return hasRequiredFields(['name', 'company', 'email', 'category', 'message']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.company is string && data.company.size() > 0 && data.company.size() <= 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
+             data.category is string && data.category.size() > 0 && data.category.size() <= 100 &&
+             data.message is string && data.message.size() >= 10 && data.message.size() <= 3000;
+    }
+
+    function isValidStaffInvite(data) {
+      return data.keys().hasAll(['email', 'fullName', 'role', 'department', 'active', 'addedBy', 'updatedAt']) &&
+             data.keys().hasOnly(['email', 'fullName', 'role', 'department', 'active', 'addedBy', 'updatedAt']) &&
+             isValidInviteEmailId(data.email) &&
+             data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120 &&
+             data.role in ['admin', 'finance_manager', 'hr_manager', 'doc_controller', 'viewer'] &&
+             data.department is string && data.department.size() > 0 && data.department.size() <= 100 &&
+             data.active is bool &&
+             data.addedBy is string && data.addedBy.size() > 0 && data.addedBy.size() <= 150 &&
+             data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 60;
+    }
+
+    function isValidSecuritySetting(data) {
+      return data.keys().hasAll(['strictVerification']) &&
+             data.keys().hasOnly(['strictVerification', 'updatedAt', 'updatedBy']) &&
+             data.strictVerification is bool &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60)) &&
+             (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 150));
+    }
+
+    function isValidSupplier(data) {
+      return data.keys().hasAll([
+               'id', 'name', 'facilityLocation', 'division', 'complianceStatus',
+               'tier', 'overallScore', 'qualityAuditScore', 'onTimeDeliveryRate',
+               'socialComplianceScore', 'environmentalScore', 'documentationAccuracy',
+               'defectRatePercent', 'leadTimeVarianceDays', 'completedLots',
+               'lastAuditDate', 'nextAuditDue', 'certifications', 'monthlyMetrics'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'name', 'facilityLocation', 'division', 'complianceStatus',
+               'tier', 'overallScore', 'qualityAuditScore', 'onTimeDeliveryRate',
+               'socialComplianceScore', 'environmentalScore', 'documentationAccuracy',
+               'defectRatePercent', 'leadTimeVarianceDays', 'completedLots',
+               'lastAuditDate', 'nextAuditDue', 'certifications', 'monthlyMetrics',
+               'contactPerson', 'contactEmail', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 140 &&
+             data.facilityLocation is string && data.facilityLocation.size() > 0 && data.facilityLocation.size() <= 200 &&
+             data.division is string && data.division.size() > 0 && data.division.size() <= 100 &&
+             data.complianceStatus in ['Certified', 'Conditional', 'Under Review', 'Suspended'] &&
+             data.tier in ['Tier-1 Strategic', 'Tier-2 Approved', 'Probationary'] &&
+             isValidScore(data.overallScore) &&
+             isValidScore(data.qualityAuditScore) &&
+             isValidScore(data.onTimeDeliveryRate) &&
+             isValidScore(data.socialComplianceScore) &&
+             isValidScore(data.environmentalScore) &&
+             isValidScore(data.documentationAccuracy) &&
+             data.defectRatePercent is number && data.defectRatePercent >= 0 && data.defectRatePercent <= 100 &&
+             data.leadTimeVarianceDays is number && data.leadTimeVarianceDays >= -30 && data.leadTimeVarianceDays <= 180 &&
+             data.completedLots is number && data.completedLots >= 0 &&
+             data.lastAuditDate is string && data.lastAuditDate.size() <= 40 &&
+             data.nextAuditDue is string && data.nextAuditDue.size() <= 40 &&
+             data.certifications is list && data.certifications.size() <= 15 &&
+             data.monthlyMetrics is list && data.monthlyMetrics.size() <= 24;
+    }
+
+    function isValidSupplierAudit(data) {
+      return data.keys().hasAll([
+               'id', 'supplierId', 'supplierName', 'auditDate', 'auditor',
+               'auditCategory', 'qualityScore', 'complianceScore',
+               'defectRatePercent', 'onTimeDeliveryScore', 'outcome', 'findingsSummary'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'supplierId', 'supplierName', 'auditDate', 'auditor',
+               'auditCategory', 'qualityScore', 'complianceScore',
+               'defectRatePercent', 'onTimeDeliveryScore', 'outcome',
+               'findingsSummary', 'correctiveActions'
+             ]) &&
+             isValidId(data.id) &&
+             isValidId(data.supplierId) &&
+             data.supplierName is string && data.supplierName.size() > 0 && data.supplierName.size() <= 140 &&
+             data.auditDate is string && data.auditDate.size() > 0 && data.auditDate.size() <= 40 &&
+             data.auditor is string && data.auditor.size() > 0 && data.auditor.size() <= 100 &&
+             data.auditCategory in [
+               'Pre-Shipment AQL 1.5',
+               'Social & Fire Safety',
+               'Environmental ETP',
+               'Inline Fabric & Shade',
+               'Annual Re-Certification'
+             ] &&
+             isValidScore(data.qualityScore) &&
+             isValidScore(data.complianceScore) &&
+             data.defectRatePercent is number && data.defectRatePercent >= 0 && data.defectRatePercent <= 100 &&
+             isValidScore(data.onTimeDeliveryScore) &&
+             data.outcome in ['Passed', 'Conditional Pass', 'CAPA Required', 'Failed'] &&
+             data.findingsSummary is string && data.findingsSummary.size() > 0 && data.findingsSummary.size() <= 1500;
+    }
+
+    // Collection Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isSuperAdmin());
+      allow write: if isSuperAdmin();
+    }
+
+    match /admin_invites/{inviteEmail} {
+      allow get: if isSuperAdmin() || (hasVerifiedEmail() && request.auth.token.email.lower() == inviteEmail);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() &&
+                       isValidInviteEmailId(inviteEmail) &&
+                       isValidStaffInvite(request.resource.data) &&
+                       request.resource.data.email == inviteEmail;
+      allow update: if isSuperAdmin() &&
+                       isValidInviteEmailId(inviteEmail) &&
+                       isValidStaffInvite(request.resource.data) &&
+                       request.resource.data.email == inviteEmail;
+      allow delete: if isSuperAdmin() && isValidInviteEmailId(inviteEmail);
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isAuthorizedStaff();
+      allow create: if isAdmin() && isValidId(settingId) && isValidSecuritySetting(request.resource.data);
+      allow update: if isAdmin() && isValidId(settingId) && isValidSecuritySetting(request.resource.data);
+      allow delete: if isSuperAdmin() && isValidId(settingId);
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidInvoice(request.resource.data);
+      allow update: if isAdmin() && isValidInvoice(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isValidReview(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if isValidInquiry(request.resource.data);
+      allow read: if isAuthorizedStaff();
+      allow update, delete: if isAdmin();
+    }
+
+    match /verified_documents/{docId} {
+      allow read: if true; // Publicly verifiable by scanning document QR code
+      allow write: if isAdmin();
+    }
+
+    match /employees/{empId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if isAdmin();
+    }
+
+    match /payroll_records/{payrollId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if isAdmin();
+    }
+
+    match /leave_requests/{leaveId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if isAdmin();
+    }
+
+    match /order_profiles/{orderId} {
+      allow read: if isAuthorizedStaff();
+      allow write: if isAdmin();
+    }
+
+    match /suppliers/{supplierId} {
+      allow get: if isAuthorizedStaff() && isValidId(supplierId);
+      allow list: if isAuthorizedStaff();
+      allow create: if isAdmin() && isValidId(supplierId) && isValidSupplier(request.resource.data) && request.resource.data.id == supplierId;
+      allow update: if isAdmin() && isValidId(supplierId) && isValidSupplier(request.resource.data) && request.resource.data.id == supplierId;
+      allow delete: if isAdmin() && isValidId(supplierId);
+    }
+
+    match /supplier_audits/{auditId} {
+      allow get: if isAuthorizedStaff() && isValidId(auditId);
+      allow list: if isAuthorizedStaff();
+      allow create: if isAdmin() && isValidId(auditId) && isValidSupplierAudit(request.resource.data) &&
+                       request.resource.data.id == auditId &&
+                       exists(/databases/$(database)/documents/suppliers/$(request.resource.data.supplierId));
+      allow update: if isAdmin() && isValidId(auditId) && isValidSupplierAudit(request.resource.data) &&
+                       request.resource.data.id == auditId &&
+                       request.resource.data.supplierId == resource.data.supplierId;
+      allow delete: if isAdmin() && isValidId(auditId);
+    }
+  }
+}
