@@ -1,0 +1,222 @@
+:root {
+  --color-midnight: #071426;
+  --color-deep-navy: #102647;
+  --color-corp-navy: #142A50;
+  --color-soft-crimson: #D98282;
+  --color-muted-red: #C86D78;
+  --color-light-rose: #E4A0A5;
+  --color-cyan: #12A9C9;
+  --color-amber: #E99A26;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #071426;
+  color: #f1f5f9;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #071426;
+  color: #f1f5f9;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 20% -5%, rgba(200, 109, 120, 0.11), transparent 65%),
+    radial-gradient(ellipse 80% 50% at 85% 12%, rgba(18, 169, 201, 0.11), transparent 65%),
+    radial-gradient(ellipse 70% 45% at 50% 60%, rgba(20, 42, 80, 0.35), transparent 70%);
+}
+
+/* Precision Architectural Grid Overlay */
+.arch-grid {
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Luminous High-Resolution Photography & Texture Clarity */
+.img-luminous,
+.img-hd {
+  filter: contrast(1.06) saturate(1.12) brightness(1.06);
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+/* Smooth Ambient Motion Utilities */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes glowBreathe {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-glow-breathe {
+  animation: glowBreathe 6s ease-in-out infinite;
+}
+
+/* High-craft Specular Glass Panels */
+.glass-panel {
+  background: linear-gradient(
+    152deg,
+    rgba(20, 42, 80, 0.78) 0%,
+    rgba(16, 38, 71, 0.74) 55%,
+    rgba(200, 109, 120, 0.07) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 0 rgba(18, 169, 201, 0.08),
+    0 24px 56px -14px rgba(2, 8, 20, 0.82);
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card {
+  background: linear-gradient(
+    148deg,
+    rgba(20, 42, 80, 0.72) 0%,
+    rgba(12, 30, 58, 0.78) 65%,
+    rgba(200, 109, 120, 0.05) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11),
+    0 16px 38px -12px rgba(3, 10, 22, 0.72);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(217, 130, 130, 0.45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(228, 160, 165, 0.22),
+    0 24px 52px -12px rgba(3, 10, 22, 0.88),
+    0 0 32px -6px rgba(200, 109, 120, 0.24),
+    0 0 24px -8px rgba(18, 169, 201, 0.18);
+  transform: translateY(-4px);
+}
+
+/* Signature Redbird Glow effects */
+.glow-crimson {
+  box-shadow: 0 0 36px -5px rgba(200, 109, 120, 0.32);
+}
+
+.glow-navy {
+  box-shadow: 0 24px 48px -15px rgba(7, 20, 38, 0.92);
+}
+
+/* Subtle glass watermark using seamless dark-mode logo */
+.hero-watermark {
+  background-image: url('/assets/redbird-logo-dark.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.08;
+  filter: drop-shadow(0 0 48px rgba(200, 109, 120, 0.36));
+  pointer-events: none;
+}
+
+.section-watermark {
+  background-image: url('/assets/redbird-logo-dark.png');
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 560px auto;
+  opacity: 0.045;
+  pointer-events: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #071426;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a365d;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C86D78;
+}
+
+/* Verified A4 Document Typography & Strict Sheet Geometry */
+.font-seal {
+  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-ledger {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}
+
+.a4-sheet {
+  width: 794px;
+  min-height: 1123px;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    background-image: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .a4-sheet {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

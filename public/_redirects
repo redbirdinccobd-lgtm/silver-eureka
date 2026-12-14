@@ -1,0 +1,13 @@
+# Canonical domain redirect (www -> apex)
+https://www.redbird-international.com/* https://redbird-international.com/:splat 301!
+http://www.redbird-international.com/* https://redbird-international.com/:splat 301!
+http://redbird-international.com/* https://redbird-international.com/:splat 301!
+
+# Private Admin & Document Verification SPA rewrites
+/admin /index.html 200
+/admin/* /index.html 200
+/verify /index.html 200
+/verify/* /index.html 200
+
+# Catch-all SPA fallback
+/* /index.html 200

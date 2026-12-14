@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "redbird-site",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-13",
+  "account_id": "2309be483bbea00b7baf6cca958f1e37",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "redbird-international.com/*", "zone_name": "redbird-international.com" },
+    { "pattern": "www.redbird-international.com/*", "zone_name": "redbird-international.com" }
+  ]
+}

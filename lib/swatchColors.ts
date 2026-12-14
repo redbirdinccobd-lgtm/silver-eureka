@@ -1,0 +1,22 @@
+export const COLOR_HEX_MAP: Record<string, string> = {
+  'Midnight Navy': '#10223D',
+  'Burgundy Crimson': '#7A2033',
+  'Pure White': '#ECEFF4',
+  'Heather Grey': '#8D95A1',
+  'Deep Indigo': '#1C3052',
+  'Washed Charcoal': '#3A414A',
+  'Vintage Blue': '#4C739C',
+  'Navy Blue': '#142B4F',
+  'Crimson Rose': '#B54B5D',
+  'Olive Green': '#4D5A3D',
+  'Black': '#1B1F26',
+  'Obsidian Navy': '#0E1A2E',
+  'Stealth Grey': '#555E6B',
+  'Team Crimson': '#9D293A',
+  'Deep Navy': '#112545',
+  'Crimson Red': '#A83242',
+  'Forest Green': '#244A39',
+  'Khaki Tan': '#B89E78',
+  'Navy': '#152A4B',
+  'Washed Olive': '#5E684B'
+};

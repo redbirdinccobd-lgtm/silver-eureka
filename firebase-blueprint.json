@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "Invoice": {
+      "title": "Invoice",
+      "description": "A commercial invoice for a shipment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The invoice ID" },
+        "date": { "type": "string", "description": "The date of the invoice" },
+        "clientName": { "type": "string", "description": "The name of the client" },
+        "clientAddress": { "type": "string", "description": "The address of the client" },
+        "incoterms": { "type": "string", "description": "The incoterms for the shipment" },
+        "portOfDischarge": { "type": "string", "description": "The port of discharge" },
+        "carrier": { "type": "string", "description": "The carrier or vessel" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "number" },
+              "name": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unitPrice": { "type": "number" },
+              "total": { "type": "number" }
+            }
+          }
+        },
+        "subtotal": { "type": "number" },
+        "tax": { "type": "number" },
+        "grandTotal": { "type": "number" }
+      },
+      "required": ["id", "date", "clientName", "clientAddress", "items", "subtotal", "tax", "grandTotal"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A product review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "number" },
+        "userName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "productId", "userName", "rating", "comment", "date"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer trade and export inquiry from the contact form",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the inquirer" },
+        "company": { "type": "string", "description": "Company name" },
+        "email": { "type": "string", "description": "Contact email address" },
+        "category": { "type": "string", "description": "Interest category" },
+        "message": { "type": "string", "description": "Detailed inquiry message" },
+        "createdAt": { "type": "string", "description": "Timestamp when submitted" }
+      },
+      "required": ["name", "company", "email", "category", "message"]
+    },
+    "VerifiedDocument": {
+      "title": "VerifiedDocument",
+      "description": "Official export document issued by Redbird International verifiable via QR code",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Document verification ID" },
+        "type": { "type": "string", "description": "Type of document" },
+        "title": { "type": "string", "description": "Document title" },
+        "date": { "type": "string", "description": "Issuance date" },
+        "recipientCompany": { "type": "string", "description": "Recipient company" },
+        "documentSummary": { "type": "string", "description": "Summary of consignment" },
+        "status": { "type": "string", "description": "Verification status" }
+      },
+      "required": ["id", "type", "title", "date", "recipientCompany", "status"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "HR Employee master record and ID card identity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "basicSalary": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "employeeId", "fullName", "designation", "department"]
+    },
+    "PayrollRecord": {
+      "title": "PayrollRecord",
+      "description": "Monthly employee salary disbursement record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "month": { "type": "string" },
+        "netPayable": { "type": "number" },
+        "paymentStatus": { "type": "string" }
+      },
+      "required": ["id", "employeeId", "month", "netPayable", "paymentStatus"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Employee leave application and approval workflow",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "leaveType": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "employeeId", "leaveType", "status"]
+    },
+    "OrderProfile": {
+      "title": "OrderProfile",
+      "description": "Persistent order and buyer profile carried through from order intake to shipment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerProfileId": { "type": "string" },
+        "buyerCompany": { "type": "string" },
+        "stage": { "type": "string" },
+        "totalOrderValue": { "type": "number" },
+        "balanceDue": { "type": "number" }
+      },
+      "required": ["id", "buyerProfileId", "buyerCompany", "stage", "totalOrderValue"]
+    },
+    "SupplierProfile": {
+      "title": "SupplierProfile",
+      "description": "Manufacturing unit and supplier compliance & quality scorecard",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "facilityLocation": { "type": "string", "maxLength": 200 },
+        "division": { "type": "string", "maxLength": 100 },
+        "complianceStatus": { "type": "string", "enum": ["Certified", "Conditional", "Under Review", "Suspended"] },
+        "tier": { "type": "string", "enum": ["Tier-1 Strategic", "Tier-2 Approved", "Probationary"] },
+        "overallScore": { "type": "number" },
+        "qualityAuditScore": { "type": "number" },
+        "onTimeDeliveryRate": { "type": "number" },
+        "socialComplianceScore": { "type": "number" },
+        "environmentalScore": { "type": "number" },
+        "documentationAccuracy": { "type": "number" },
+        "defectRatePercent": { "type": "number" },
+        "completedLots": { "type": "number" },
+        "lastAuditDate": { "type": "string", "maxLength": 40 },
+        "nextAuditDue": { "type": "string", "maxLength": 40 }
+      },
+      "required": [
+        "id",
+        "name",
+        "facilityLocation",
+        "division",
+        "complianceStatus",
+        "overallScore",
+        "qualityAuditScore",
+        "onTimeDeliveryRate"
+      ]
+    },
+    "SupplierAuditRecord": {
+      "title": "SupplierAuditRecord",
+      "description": "Quality inspection and compliance audit log entry for a supplier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "auditDate": { "type": "string", "maxLength": 40 },
+        "auditor": { "type": "string", "maxLength": 100 },
+        "auditCategory": { "type": "string", "maxLength": 80 },
+        "qualityScore": { "type": "number" },
+        "complianceScore": { "type": "number" },
+        "defectRatePercent": { "type": "number" },
+        "onTimeDeliveryScore": { "type": "number" },
+        "outcome": { "type": "string", "enum": ["Passed", "Conditional Pass", "CAPA Required", "Failed"] },
+        "findingsSummary": { "type": "string", "maxLength": 1500 }
+      },
+      "required": [
+        "id",
+        "supplierId",
+        "supplierName",
+        "auditDate",
+        "auditor",
+        "auditCategory",
+        "qualityScore",
+        "complianceScore",
+        "defectRatePercent",
+        "outcome",
+        "findingsSummary"
+      ]
+    },
+    "StaffAccessRecord": {
+      "title": "StaffAccessRecord",
+      "description": "Authorized corporate staff account and RBAC role assignment for Admin Portal access",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "finance_manager", "hr_manager", "doc_controller", "viewer"]
+        },
+        "department": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 150 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["email", "fullName", "role", "department", "active", "addedBy", "updatedAt"]
+    },
+    "SecuritySettings": {
+      "title": "SecuritySettings",
+      "description": "System-wide security settings including Strict DB-Only QR verification mode",
+      "type": "object",
+      "properties": {
+        "strictVerification": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 60 },
+        "updatedBy": { "type": "string", "maxLength": 150 }
+      },
+      "required": ["strictVerification"]
+    }
+  },
+  "firestore": {
+    "/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Commercial invoices"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Product reviews"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Trade and stock lot contact inquiries"
+    },
+    "/verified_documents/{docId}": {
+      "schema": "VerifiedDocument",
+      "description": "Registered export documents for QR verification"
+    },
+    "/employees/{empId}": {
+      "schema": "Employee",
+      "description": "HR Employee Directory and IDs"
+    },
+    "/payroll_records/{payrollId}": {
+      "schema": "PayrollRecord",
+      "description": "Monthly salary & payroll disbursements"
+    },
+    "/leave_requests/{leaveId}": {
+      "schema": "LeaveRequest",
+      "description": "Staff leave applications"
+    },
+    "/order_profiles/{orderId}": {
+      "schema": "OrderProfile",
+      "description": "Order & buyer profiles flowing to shipment"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": "SupplierProfile",
+      "description": "Supplier compliance scores, delivery metrics, and certifications"
+    },
+    "/supplier_audits/{auditId}": {
+      "schema": "SupplierAuditRecord",
+      "description": "Supplier quality audit and compliance inspection history"
+    },
+    "/admin_invites/{inviteEmail}": {
+      "schema": "StaffAccessRecord",
+      "description": "Multi-admin RBAC staff access invites keyed by lowercase email"
+    },
+    "/app_settings/{settingId}": {
+      "schema": "SecuritySettings",
+      "description": "Global application security settings (e.g. strictVerification)"
+    }
+  }
+}
